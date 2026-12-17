@@ -1,5 +1,5 @@
 output "VPCID" {
-  value = aws_vpc.LCM_VPC.id
+  value = aws_vpc.MyCompany_VPC.id
 }
 output "EC2AMI" {
   value = var.EC2.Ami
