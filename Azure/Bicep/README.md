@@ -49,3 +49,42 @@ az deployment group what-if --subscription "$sub" --resource-group "$rg" \
 ```
 
 A successful exit means the preview completed. It does not imply approval or zero changes.
+
+## Azure SQL deployment paths
+
+```mermaid
+flowchart LR
+  G[Entra admin group] --> S[Logical SQL server]
+  S --> D[Azure SQL Database]
+  S --> P[Private endpoint and DNS]
+  G --> M[SQL Managed Instance]
+  N[Dedicated delegated subnet] --> M
+  M --> B[Managed database]
+```
+
+Copy each selected example to a matching .local.bicepparam file beside it. Replace the sample names, zero GUIDs and network IDs. The zero admin ID deliberately fails during deployment evaluation. Review the target region, available SKUs, quota and cost before deployment.
+
+### Logical server and database
+
+1. Preview [sql-server](sql-server.example.bicepparam) with an existing Entra administrator group. The default is Entra-only authentication. Public access is disabled. For mixed authentication, supply the secure password through a secret reference.
+2. After provisioning the server, use its name in [sql-database](sql-database.example.bicepparam). The wrapper reads the existing server location, so a server preview alone is insufficient. The resources file is an internal module.
+3. The example uses serverless compute with a 60-minute auto-pause delay. The database uses zone redundancy and 35 days of short-term retention. Check regional availability. Set autoPauseDelay to -1 when enabling long-term retention.
+4. Configure private connectivity using the [Terraform endpoint module](../Terraform/modules/) or existing network infrastructure. Verify DNS resolution from the application network.
+
+### Managed Instance and managed database
+
+Use [sql-managed-instance](sql-managed-instance.example.bicepparam) independently. Supply a dedicated subnet delegated to Microsoft.Sql/managedInstances in the same region and verify its network policies, routes and available addresses. Check Entra directory permissions for the instance identity. The template creates a General Purpose instance with four vCores, 32 GiB storage, license included, a system-assigned identity and one database. The public data endpoint is disabled. This is a billable instance even when the database is idle.
+
+### Preview and deploy one selected file
+
+Use the subscription and resource group selected above. Run the deployment command only after reviewing the preview. Repeat for each file in dependency order.
+
+```bash
+params=Azure/Bicep/sql-server.local.bicepparam
+./Azure/Bicep/what-if.sh "$sub" "$rg" "$params"
+```
+
+```bash
+az deployment group create --subscription "$sub" --resource-group "$rg" \
+  --parameters "$params" --query properties.outputs
+```

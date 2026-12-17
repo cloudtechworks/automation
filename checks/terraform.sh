@@ -4,12 +4,15 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
-for root in AWS/Terraform/* Azure/Terraform/*; do
-  [[ -d $root ]] || continue
+shopt -s nullglob
+for root in {AWS,Azure}/Terraform/{*,modules/*,*/modules/*}; do
+  files=("$root"/*.tf)
+  (( ${#files[@]} )) || continue
   echo "Checking $root"
-  mkdir "$tmp/work"
-  rsync -a --exclude=.terraform --exclude='*.tfstate*' "$root/" "$tmp/work/"
-  if ! (cd "$tmp/work" && terraform fmt -check -recursive &&
+  tree=${root%%/Terraform/*}/Terraform
+  mkdir -p "$tmp/work/$tree"
+  rsync -a --exclude=.terraform --exclude='*.tfstate*' "$tree/" "$tmp/work/$tree/"
+  if ! (cd "$tmp/work/$root" && terraform fmt -check -recursive &&
     terraform init -backend=false -input=false && terraform validate); then
     echo "FAIL $root" >&2
     failed=1

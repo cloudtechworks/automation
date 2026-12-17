@@ -45,7 +45,8 @@ esac
     check("tags.py", "demo", "Cost", code=1, contains="Cost")
     check("aks.py", "demo", code=1, contains="2 findings")
     check("connections.py", "demo", "test", contains="7")
-    check("terraform.sh", contains="PASS Azure")
+    results = check("terraform.sh", contains="PASS Azure")
+    assert results.count("/modules/") >= 8
     env["FAIL_VALIDATE"] = "1"
     check("terraform.sh", code=1, contains="Checking Azure")
     del env["FAIL_VALIDATE"]

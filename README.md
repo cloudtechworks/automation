@@ -9,6 +9,7 @@ cd automation
 
 | Task | Start here |
 | --- | --- |
+| Deploy SQL Database or SQL Managed Instance | [Azure SQL guide](Azure/Bicep/#azure-sql-deployment-paths) · [Terraform modules](Azure/Terraform/modules/)
 | Compile infrastructure or preview Azure changes | [Bicep walkthrough](Azure/Bicep/) |
 | Investigate node memory pressure | [AKS scripts](Azure/AKS/) |
 | Review pipeline access and identity migration | [Service connections](Azure/DevOps/ServiceConnections/) |
