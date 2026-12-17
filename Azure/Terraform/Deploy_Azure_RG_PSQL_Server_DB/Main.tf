@@ -13,27 +13,17 @@ resource "azurerm_postgresql_server" "psql" {
   administrator_login          = var.admin_username
   administrator_login_password = var.admin_password
 
-  sku {
-    name     = "GP_Gen5_2"
-    tier     = "GeneralPurpose"
-    capacity = 2
-  }
+  sku_name                         = "GP_Gen5_2"
+  ssl_enforcement_enabled          = true
+  ssl_minimal_tls_version_enforced = "TLS1_2"
+  # No public firewall exceptions are created by this example.
 
-  # Create a firewall rule to allow access from all IPs
-  # Note: This is not recommended for production use
-  dynamic "firewall_rule" {
-    for_each = [1]
-    content {
-      name                    = "allow-all"
-      start_ip_address        = "0.0.0.0"
-      end_ip_address          = "255.255.255.255"
-      azure_firewall_priority = 100
-    }
-  }
 }
 
 # Create the PostgreSQL database
 resource "azurerm_postgresql_database" "psqldb" {
+  charset             = "UTF8"
+  collation           = "English_United States.1252"
   name                = var.database_name
   server_name         = azurerm_postgresql_server.psql.name
   resource_group_name = azurerm_postgresql_server.psql.resource_group_name

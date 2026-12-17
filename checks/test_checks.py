@@ -21,7 +21,12 @@ case "$*" in
   *'get nodes '*) echo '{"items":[{"metadata":{"name":"n"},"status":{"conditions":[]}}]}' ;;
   *'get pods '*) echo '{"items":[{"metadata":{"namespace":"demo","name":"p"},"spec":{}}]}' ;;
   'fmt -check -recursive'|'init -backend=false -input=false') exit 0 ;;
-  validate) test -f main.tf || test -f Main.tf ;;
+  'bicep build-params '*) exit 0 ;;
+  'deployment group what-if '*)
+    echo '{"changes":[{"changeType":"Deploy","resourceId":"private-id"}]}'
+    ;;
+  validate) test -z "$FAIL_VALIDATE" || exit 1
+    test -f main.tf || test -f Main.tf ;;
   *) exit 99 ;;
 esac
 """)
@@ -34,12 +39,22 @@ esac
             command.insert(0, sys.executable)
         result = subprocess.run(command, env=env, text=True, capture_output=True)
         assert result.returncode == code and contains in result.stdout, result
+        return result.stdout
 
     check("tags.py", "demo", "owner", contains="0 of 1")
     check("tags.py", "demo", "Cost", code=1, contains="Cost")
     check("aks.py", "demo", code=1, contains="2 findings")
     check("connections.py", "demo", "test", contains="7")
     check("terraform.sh", contains="PASS Azure")
+    env["FAIL_VALIDATE"] = "1"
+    check("terraform.sh", code=1, contains="Checking Azure")
+    del env["FAIL_VALIDATE"]
+    preview = "../Azure/Bicep/what-if.sh"
+    params = root.parent / "Azure/Bicep/managedIdentity.example.bicepparam"
+    check(preview, "invalid", "demo", params, code=2)
+    summary = check(preview, "00000000-0000-0000-0000-000000000000",
+                    "demo", params)
+    assert summary.strip() == "Deploy\t1"
     bundle = tmp / "backup.zip"
     payload = io.BytesIO()
     with zipfile.ZipFile(payload, "w") as repo:

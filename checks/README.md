@@ -19,7 +19,7 @@ flowchart TD
 ./checks/terraform.sh
 ```
 
-Install Terraform and rsync. Review providers and modules before running. For each immediate directory under AWS/Terraform and Azure/Terraform, the script checks formatting in a temporary copy. If that passes, it initializes with the backend disabled and validates. Initialization needs access to module and provider sources. No plan or apply runs. Fix formatting in a separate reviewed change and rerun to reach validation. For Azure Bicep use the [preview guide](../Azure/Bicep/).
+Install Terraform and rsync. Review providers and modules before running. For each immediate directory under AWS/Terraform and Azure/Terraform, the script checks formatting in a temporary copy. If that passes, it initializes with the backend disabled and validates. Initialization needs access to module and provider sources. No plan or apply runs. Fix formatting in a separate reviewed change and rerun to reach validation. The PostgreSQL Single Server folder is a legacy AzureRM 3.x reference. Use Flexible Server for new deployments. For Azure Bicep use the [preview guide](../Azure/Bicep/).
 
 ## Azure DevOps service connections
 
@@ -63,4 +63,4 @@ Zero means the selected checks passed or the inventory completed. One indicates 
 python3 checks/test_checks.py
 ```
 
-The smoke tests use temporary CLI substitutes and generated archives. They require Bash and rsync and do not need cloud access.
+The smoke tests use temporary CLI substitutes and generated archives. They require Bash, jq and rsync and do not need cloud access.

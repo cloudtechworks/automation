@@ -21,6 +21,7 @@ variable "admin_username" {
 }
 
 variable "admin_password" {
+  sensitive   = true
   type        = string
   description = "Admin password for the PostgreSQL server"
 }
