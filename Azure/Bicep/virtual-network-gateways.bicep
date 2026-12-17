@@ -7,6 +7,7 @@ param tags object = {}
 param vpnType string = 'RouteBased'
 param virtualNetworkName string
 param gatewayPublicIPName1 string
+@minLength(2)
 param gatewayName string
 param gatewaySku string = 'VpnGw1AZ'
 @allowed([
