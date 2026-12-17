@@ -12,9 +12,9 @@ variable "Global" {
 variable "s3" {
   type = map(any)
   default = {
-    s3name     = "mybucket"
-    bucketacl = "private"
+    s3name       = "mybucket"
+    bucketacl    = "private"
     logbucketacl = "public-read"
-    s3logsname = "mylogsbucket"
+    s3logsname   = "mylogsbucket"
   }
 }

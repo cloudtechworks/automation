@@ -1,4 +1,4 @@
-using '../../../../Generic-templates/networking/virtual-network-gateways/v2.0/templates/virtual-network-gateways.bicep'
+using './virtual-network-gateways.bicep'
 
 param virtualNetworkName = 'My-Virtual-Network' // Name of the virtual network
 

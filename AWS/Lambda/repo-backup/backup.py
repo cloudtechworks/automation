@@ -151,7 +151,7 @@ class S3UPLOAD(S3CLIENTCONNECTION):
         self._archive_folder = archive_folder
         self._archive_name = self._archive_folder+"-RepoBackup.zip"
         self._bucket_name = bucket_name
-        self._zip_size = os.path.getsize(targetpath + "/" + archive_folder+"-Repobackup.zip")
+        self._zip_size = os.path.getsize(os.path.join(targetpath, self._archive_name))
 
     def upload_to_s3_method(self, targetpath,source_file,target_prefix,bucket):
         logging.info ("Uploading Archive (%s) to S3 (%s)",source_file,self._bucket_name+"/"+target_prefix)
@@ -191,7 +191,7 @@ class S3UPLOAD(S3CLIENTCONNECTION):
             Errors = os.path.exists(targetpath + '/error.log')
             if Errors:
                 logging.error("Backup unsuccessfull, check error.log")
-                self.UploadToS3Method(targetpath,"error.log",self._ArchiveFolder,self._BucketName)
+                self.upload_to_s3_method(targetpath, "error.log", self._archive_folder, self._bucket_name)
                 sys.exit(1)
             else:
                 logging.info("Backup successfull, no error occurred.")
@@ -483,7 +483,9 @@ if targetpath is not None:
     print(f"Setting current archive time to {archive_time}")
     print("Now trying to archive stuff")
     ARCHIVAL().archive_method(archive_time)
-    print("Succesfully archived stuff. Continuing the S3")
+    if dry_run:
+        sys.exit(0)
+    print("Archive created. Continuing to S3")
     s3_upload_class = S3UPLOAD(targetpath,archive_time)
     s3_upload_class.upload_to_s3_action()
     print("Writing content to S3 succeeded.")

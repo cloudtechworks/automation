@@ -16,7 +16,7 @@ terraform {
 }
 //Default Provider AWS
 provider "aws" {
-  region     = "eu-central-1"
+  region = "eu-central-1"
   //default region will be EU Central 1 (Ireland)
   access_key = "youraccesskey"
   secret_key = "yoursecretkey"
@@ -176,13 +176,13 @@ resource "aws_db_subnet_group" "aurorasubnetgroup" {
   }
 }
 resource "aws_rds_cluster" "ServerlessClust" {
-  cluster_identifier   = "serverlessclust"
-  engine               = "aurora-postgresql"
-  engine_mode          = "provisioned"
-  engine_version       = "13.7"
-  database_name        = "MyCompany_database"
+  cluster_identifier = "serverlessclust"
+  engine             = "aurora-postgresql"
+  engine_mode        = "provisioned"
+  engine_version     = "13.7"
+  database_name      = "MyCompany_database"
   //Please setup your own master user (default psqladmin)
-  master_username      = "psqladmin"
+  master_username = "psqladmin"
   //Please setup your own masterpw
   master_password      = "yourmasterpassword"
   skip_final_snapshot  = true
